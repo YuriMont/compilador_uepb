@@ -1,6 +1,5 @@
 package com.projeto.compilador.interpreter;
 
-
 import com.projeto.compilador.parser.CompilerUEPBBaseVisitor;
 import com.projeto.compilador.parser.CompilerUEPBParser;
 import com.projeto.compilador.sematic.Symbol;
@@ -13,6 +12,12 @@ import java.util.Scanner;
 public class CompilerUEPBInterpreter extends CompilerUEPBBaseVisitor<Object> {
     private final SymbolTable symbols = new SymbolTable();
     private final Scanner scanner = new Scanner(System.in);
+    private int currentLine;
+    private String fileName;
+
+    public void setFileName(String fileName) {
+        this.fileName = fileName;
+    }
 
     // Programa
     @Override
@@ -43,6 +48,8 @@ public class CompilerUEPBInterpreter extends CompilerUEPBBaseVisitor<Object> {
     public Object visitVariableDeclaration(
             CompilerUEPBParser.VariableDeclarationContext ctx) {
 
+        currentLine = ctx.getStart().getLine();
+
         String name = ctx.ID().getText();
         String type = ctx.type().getText();
 
@@ -51,6 +58,10 @@ public class CompilerUEPBInterpreter extends CompilerUEPBBaseVisitor<Object> {
                 : defaultValue(type);
 
         checkType(type, value);
+
+        if (symbols.exists(name)) {
+            semanticError("Variável já declarada: " + name);
+        }
 
         symbols.declare(name, type, value);
 
@@ -62,7 +73,13 @@ public class CompilerUEPBInterpreter extends CompilerUEPBBaseVisitor<Object> {
     public Object visitAssignment(
             CompilerUEPBParser.AssignmentContext ctx) {
 
+        currentLine = ctx.getStart().getLine();
+
         String name = ctx.ID().getText();
+
+        if (!symbols.exists(name)) {
+            semanticError("Variável não declarada: " + name);
+        }
 
         Symbol symbol = symbols.get(name);
 
@@ -80,6 +97,8 @@ public class CompilerUEPBInterpreter extends CompilerUEPBBaseVisitor<Object> {
     public Object visitPrintStatement(
             CompilerUEPBParser.PrintStatementContext ctx) {
 
+        currentLine = ctx.getStart().getLine();
+
         Object value = visit(ctx.expression());
 
         System.out.println(value);
@@ -91,6 +110,8 @@ public class CompilerUEPBInterpreter extends CompilerUEPBBaseVisitor<Object> {
     @Override
     public Object visitInputStatement(
             CompilerUEPBParser.InputStatementContext ctx) {
+
+        currentLine = ctx.getStart().getLine();
 
         String name = ctx.ID().getText();
         String value = scanner.nextLine();
@@ -105,6 +126,8 @@ public class CompilerUEPBInterpreter extends CompilerUEPBBaseVisitor<Object> {
     public Object visitTypeofStatement(
             CompilerUEPBParser.TypeofStatementContext ctx) {
 
+        currentLine = ctx.getStart().getLine();
+
         Object value = visit(ctx.expression());
         System.out.println(typeName(value));
 
@@ -115,6 +138,8 @@ public class CompilerUEPBInterpreter extends CompilerUEPBBaseVisitor<Object> {
     @Override
     public Object visitIfStatement(
             CompilerUEPBParser.IfStatementContext ctx) {
+
+        currentLine = ctx.getStart().getLine();
 
         Object condition = visit(ctx.expression());
 
@@ -135,6 +160,8 @@ public class CompilerUEPBInterpreter extends CompilerUEPBBaseVisitor<Object> {
     @Override
     public Object visitWhileStatement(
             CompilerUEPBParser.WhileStatementContext ctx) {
+
+        currentLine = ctx.getStart().getLine();
 
         while (true) {
 
@@ -165,6 +192,8 @@ public class CompilerUEPBInterpreter extends CompilerUEPBBaseVisitor<Object> {
     public Object visitLogicalOr(
             CompilerUEPBParser.LogicalOrContext ctx) {
 
+        currentLine = ctx.getStart().getLine();
+
         if (ctx.logicalAnd().size() == 1) {
             return visit(ctx.logicalAnd(0));
         }
@@ -187,6 +216,8 @@ public class CompilerUEPBInterpreter extends CompilerUEPBBaseVisitor<Object> {
     @Override
     public Object visitLogicalAnd(
             CompilerUEPBParser.LogicalAndContext ctx) {
+
+        currentLine = ctx.getStart().getLine();
 
         if (ctx.equality().size() == 1) {
             return visit(ctx.equality(0));
@@ -211,6 +242,8 @@ public class CompilerUEPBInterpreter extends CompilerUEPBBaseVisitor<Object> {
     public Object visitEquality(
             CompilerUEPBParser.EqualityContext ctx) {
 
+        currentLine = ctx.getStart().getLine();
+
         Object result = visit(ctx.comparison(0));
 
         for (int i = 1; i < ctx.comparison().size(); i++) {
@@ -222,9 +255,7 @@ public class CompilerUEPBInterpreter extends CompilerUEPBBaseVisitor<Object> {
             result = switch (operator) {
                 case "==" -> result.equals(right);
                 case "!=" -> !result.equals(right);
-                default -> throw new RuntimeException(
-                        "Operador inválido: " + operator
-                );
+                default -> semanticError("Operador inválido: " + operator);
             };
         }
 
@@ -235,6 +266,8 @@ public class CompilerUEPBInterpreter extends CompilerUEPBBaseVisitor<Object> {
     @Override
     public Object visitComparison(
             CompilerUEPBParser.ComparisonContext ctx) {
+
+        currentLine = ctx.getStart().getLine();
 
         Object result = visit(ctx.additive(0));
 
@@ -252,9 +285,7 @@ public class CompilerUEPBInterpreter extends CompilerUEPBBaseVisitor<Object> {
                 case "<" -> leftNumber < rightNumber;
                 case ">=" -> leftNumber >= rightNumber;
                 case "<=" -> leftNumber <= rightNumber;
-                default -> throw new RuntimeException(
-                        "Operador inválido: " + operator
-                );
+                default -> semanticError("Operador inválido: " + operator);
             };
         }
 
@@ -265,6 +296,8 @@ public class CompilerUEPBInterpreter extends CompilerUEPBBaseVisitor<Object> {
     @Override
     public Object visitAdditive(
             CompilerUEPBParser.AdditiveContext ctx) {
+
+        currentLine = ctx.getStart().getLine();
 
         Object result = visit(ctx.multiplicative(0));
 
@@ -285,6 +318,8 @@ public class CompilerUEPBInterpreter extends CompilerUEPBBaseVisitor<Object> {
     public Object visitMultiplicative(
             CompilerUEPBParser.MultiplicativeContext ctx) {
 
+        currentLine = ctx.getStart().getLine();
+
         Object result = visit(ctx.unary(0));
 
         for (int i = 1; i < ctx.unary().size(); i++) {
@@ -303,6 +338,8 @@ public class CompilerUEPBInterpreter extends CompilerUEPBBaseVisitor<Object> {
     @Override
     public Object visitUnary(CompilerUEPBParser.UnaryContext ctx) {
 
+        currentLine = ctx.getStart().getLine();
+
         if (ctx.primary() != null) {
             return visit(ctx.primary());
         }
@@ -312,15 +349,15 @@ public class CompilerUEPBInterpreter extends CompilerUEPBBaseVisitor<Object> {
         return switch (ctx.getChild(0).getText()) {
             case "-" -> -number(value);
             case "!" -> !requireBoolean(value);
-            default -> throw new RuntimeException(
-                    "Operador unário inválido"
-            );
+            default -> semanticError("Operador unário inválido");
         };
     }
 
     // Valores primitivos e variáveis
     @Override
     public Object visitPrimary(CompilerUEPBParser.PrimaryContext ctx) {
+
+        currentLine = ctx.getStart().getLine();
 
         if (ctx.INT() != null) {
             return Integer.parseInt(ctx.INT().getText());
@@ -341,6 +378,9 @@ public class CompilerUEPBInterpreter extends CompilerUEPBBaseVisitor<Object> {
         if (ctx.FALSE() != null) return false;
 
         if (ctx.ID() != null) {
+            if (!symbols.exists(ctx.ID().getText())) {
+                semanticError("Variável não declarada: " + ctx.ID().getText());
+            }
             return symbols.get(ctx.ID().getText()).value();
         }
 
@@ -374,7 +414,7 @@ public class CompilerUEPBInterpreter extends CompilerUEPBBaseVisitor<Object> {
 
         // Rejeita mistura de string com número em operações aritméticas
         if (left instanceof String || right instanceof String) {
-            throw new RuntimeException(
+            semanticError(
                     "Não é possível realizar operação aritmética com string."
             );
         }
@@ -392,11 +432,11 @@ public class CompilerUEPBInterpreter extends CompilerUEPBBaseVisitor<Object> {
                 case "-" -> x - y;
                 case "*" -> x * y;
                 case "/" -> {
-                    if (y == 0) throw new RuntimeException("Divisão por zero");
+                    if (y == 0) semanticError("Divisão por zero");
                     yield x / y;
                 }
                 case "%" -> x % y;
-                default -> throw new RuntimeException("Operador inválido");
+                default -> semanticError("Operador inválido");
             };
         }
 
@@ -405,11 +445,11 @@ public class CompilerUEPBInterpreter extends CompilerUEPBBaseVisitor<Object> {
             case "-" -> a - b;
             case "*" -> a * b;
             case "/" -> {
-                if (b == 0) throw new RuntimeException("Divisão por zero");
+                if (b == 0) semanticError("Divisão por zero");
                 yield a / b;
             }
             case "%" -> a % b;
-            default -> throw new RuntimeException("Operador inválido");
+            default -> semanticError("Operador inválido");
         };
     }
 
@@ -419,9 +459,8 @@ public class CompilerUEPBInterpreter extends CompilerUEPBBaseVisitor<Object> {
             return n.doubleValue();
         }
 
-        throw new RuntimeException(
-                "Era esperado um valor numérico."
-        );
+        semanticError("Era esperado um valor numérico.");
+        return 0;
     }
 
     private boolean requireBoolean(Object value) {
@@ -430,9 +469,8 @@ public class CompilerUEPBInterpreter extends CompilerUEPBBaseVisitor<Object> {
             return b;
         }
 
-        throw new RuntimeException(
-                "A condição precisa ser do tipo boolean."
-        );
+        semanticError("A condição precisa ser do tipo boolean.");
+        return false;
     }
 
     private void checkType(String type, Object value) {
@@ -447,9 +485,7 @@ public class CompilerUEPBInterpreter extends CompilerUEPBBaseVisitor<Object> {
         };
 
         if (!valid) {
-            throw new RuntimeException(
-                    "Tipo incompatível. Esperado: " + type
-            );
+            semanticError("Tipo incompatível. Esperado: " + type);
         }
     }
 
@@ -460,10 +496,15 @@ public class CompilerUEPBInterpreter extends CompilerUEPBBaseVisitor<Object> {
             case "float" -> 0.0;
             case "string" -> "";
             case "boolean" -> false;
-            default -> throw new RuntimeException(
-                    "Tipo desconhecido: " + type
-            );
+            default -> semanticError("Tipo desconhecido: " + type);
         };
+    }
+
+    private Object semanticError(String msg) {
+        String prefix = (fileName != null ? fileName + ":" : "") + currentLine + ":";
+        throw new RuntimeException(
+                prefix + " " + msg
+        );
     }
 
     @Override

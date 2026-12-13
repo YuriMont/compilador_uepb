@@ -23,16 +23,17 @@ public class CompilerUEPBRunner {
 
         CompilerUEPBLexer lexer = new CompilerUEPBLexer(input);
         lexer.removeErrorListeners();
-        lexer.addErrorListener(new CompilerUEPBErrorListener());
+        lexer.addErrorListener(new CompilerUEPBErrorListener(path));
 
         CommonTokenStream tokens = new CommonTokenStream(lexer);
         CompilerUEPBParser parser = new CompilerUEPBParser(tokens);
         parser.removeErrorListeners();
-        parser.addErrorListener(new CompilerUEPBErrorListener());
+        parser.addErrorListener(new CompilerUEPBErrorListener(path));
 
         ParseTree tree = parser.program();
 
         CompilerUEPBInterpreter interpreter = new CompilerUEPBInterpreter();
+        interpreter.setFileName(path);
         interpreter.visit(tree);
     }
 }

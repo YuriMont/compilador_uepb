@@ -188,6 +188,14 @@ Esses arquivos testam erros léxicos, sintáticos e semânticos:
 
 Execute qualquer um para ver a mensagem de erro com número da linha:
 
+Exemplo de saída:
+```
+Erro na linha 2 (coluna 13): token recognition error at: '@'
+  -> let y: int = @x;
+
+Erro semântico na linha 2: Não é possível realizar operação aritmética com string.
+```
+
 Linux/Mac:
 ```bash
 ./run.sh src/main/resources/examples/erro_lexico_caractere_invalido.uepb

@@ -6,6 +6,12 @@ import org.antlr.v4.runtime.Recognizer;
 
 public class CompilerUEPBErrorListener extends BaseErrorListener {
 
+    private final String fileName;
+
+    public CompilerUEPBErrorListener(String fileName) {
+        this.fileName = fileName;
+    }
+
     @Override
     public void syntaxError(Recognizer<?, ?> recognizer,
                             Object offendingSymbol,
@@ -20,9 +26,11 @@ public class CompilerUEPBErrorListener extends BaseErrorListener {
                 ? lines[line - 1]
                 : "";
 
-        throw new RuntimeException(
-                "Erro na linha " + line + " (coluna " + charPositionInLine + "): "
-                        + msg + "\n  -> " + offendingLine.trim()
+        System.err.printf(
+                "%s:%d:%d: %s%n  -> %s%n",
+                fileName, line, charPositionInLine + 1, msg, offendingLine.trim()
         );
+
+        System.exit(1);
     }
 }
