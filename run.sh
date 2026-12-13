@@ -2,8 +2,8 @@
 set -e
 
 if [ $# -lt 1 ]; then
-    echo "Uso: ./run.sh <arquivo.uepb>"
+    echo "Uso: ./run.sh [--gui] <arquivo.uepb>"
     exit 1
 fi
 
-./mvnw exec:java -Dexec.args="$1"
+./mvnw exec:java -Dexec.args="$*"

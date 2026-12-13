@@ -15,10 +15,10 @@ compilador/
 │   │   │       └── CompilerUEPB.g4              # Gramática ANTLR
 │   │   ├── java/com/projeto/compilador/
 │   │   │   ├── CompiladorApplication.java       # Classe principal Spring Boot
-│   │   │   ├── interpreter/
-│   │   │   │   ├── CompilerUEPBInterpreter.java # Intérprete (visitor)
-│   │   │   │   ├── CompilerUEPBRunner.java      # Runner para executar arquivos .uepb
-│   │   │   │   └── CompilerUEPBErrorListener.java # Listener de erros léxicos/sintáticos
+│   │   │   ├── CompilerUEPBInterpreter.java # Intérprete (visitor)
+│   │   │   ├── CompilerUEPBRunner.java      # Runner para executar arquivos .uepb
+│   │   │   ├── CompilerUEPBErrorListener.java # Listener de erros léxicos/sintáticos
+│   │   │   └── CompilerUEPBGuiVizualizer.java # Visualizador GUI da árvore
 │   │   │   └── sematic/
 │   │   │       ├── Symbol.java                  # Registro de símbolo
 │   │   │       └── SymbolTable.java             # Tabela de símbolos
@@ -160,6 +160,7 @@ Compilador UEPB
 true
 30
 ```
+
 Exemplos disponíveis em `src/main/resources/examples/`:
 
 - `basico.uepb` — declarações, atribuição e print

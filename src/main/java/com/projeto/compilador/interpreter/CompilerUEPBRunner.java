@@ -7,18 +7,30 @@ import org.antlr.v4.runtime.CharStreams;
 import org.antlr.v4.runtime.CommonTokenStream;
 import org.antlr.v4.runtime.tree.ParseTree;
 
-import java.nio.file.Files;
 import java.nio.file.Paths;
 
 public class CompilerUEPBRunner {
 
     public static void main(String[] args) throws Exception {
         if (args.length < 1) {
-            System.out.println("Uso: java CompilerUEPBRunner <arquivo.uepb>");
+            System.out.println("Uso: java CompilerUEPBRunner [--gui] <arquivo.uepb>");
             return;
         }
 
-        String path = args[0];
+        boolean showGui = false;
+        String path;
+
+        if (args[0].equals("--gui")) {
+            if (args.length < 2) {
+                System.out.println("Uso: java CompilerUEPBRunner --gui <arquivo.uepb>");
+                return;
+            }
+            showGui = true;
+            path = args[1];
+        } else {
+            path = args[0];
+        }
+
         CharStream input = CharStreams.fromPath(Paths.get(path));
 
         CompilerUEPBLexer lexer = new CompilerUEPBLexer(input);
@@ -31,6 +43,10 @@ public class CompilerUEPBRunner {
         parser.addErrorListener(new CompilerUEPBErrorListener(path));
 
         ParseTree tree = parser.program();
+
+        if (showGui) {
+            new CompilerUEPBGuiVizualizer(parser, tree, path).open();
+        }
 
         CompilerUEPBInterpreter interpreter = new CompilerUEPBInterpreter();
         interpreter.setFileName(path);
