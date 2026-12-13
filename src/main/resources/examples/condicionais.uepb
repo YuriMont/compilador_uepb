@@ -1,0 +1,30 @@
+let idade: int = 18;
+
+if (idade >= 18) {
+    print("Maior de idade");
+} else {
+    print("Menor de idade");
+}
+
+let nota: float = 7.5;
+
+if (nota >= 7.0) {
+    print("Aprovado");
+} else if (nota >= 5.0) {
+    print("Recuperacao");
+} else {
+    print("Reprovado");
+}
+
+let x: int = 10;
+let y: int = 20;
+
+if (x == y) {
+    print("Iguais");
+} else {
+    print("Diferentes");
+}
+
+if (x != y && x < y) {
+    print("Condicao composta verdadeira");
+}

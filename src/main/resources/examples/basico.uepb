@@ -1,0 +1,12 @@
+let x: int = 10;
+let y: int = 20;
+let nome: string = "Compilador UEPB";
+let ativo: boolean = true;
+
+print(x);
+print(y);
+print(nome);
+print(ativo);
+
+x = 30;
+print(x);

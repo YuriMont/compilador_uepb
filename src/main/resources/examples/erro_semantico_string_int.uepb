@@ -1,0 +1,2 @@
+let x: int = 10;
+print(x + "texto");  // ERRO SEMÂNTICO: não é possível somar int com string na linha 2

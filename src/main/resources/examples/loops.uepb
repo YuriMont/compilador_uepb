@@ -1,0 +1,16 @@
+let contador: int = 0;
+
+while (contador < 5) {
+    print(contador);
+    contador = contador + 1;
+}
+
+let i: int = 0;
+let soma: int = 0;
+
+while (i <= 10) {
+    soma = soma + i;
+    i = i + 1;
+}
+
+print(soma);

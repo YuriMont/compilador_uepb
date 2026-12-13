@@ -1,0 +1,1 @@
+let x: int = "texto";  // ERRO: Tipo incompatível. Esperado: int

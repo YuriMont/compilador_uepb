@@ -1,0 +1,8 @@
+let nome: string = input();
+print("Ola, " + nome);
+
+let x: int = 42;
+typeof(x);
+
+let texto: string = "teste";
+typeof(texto);

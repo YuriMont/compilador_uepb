@@ -1,0 +1,2 @@
+let x: int = 10;
+let y: int = @x;  // ERRO LÉXICO: caractere '@' inválido na linha 2

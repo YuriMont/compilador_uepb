@@ -1,0 +1,2 @@
+let x: int = 10  // ERRO SINTÁTICO: ponto e vírgula faltando na linha 1
+print(x);

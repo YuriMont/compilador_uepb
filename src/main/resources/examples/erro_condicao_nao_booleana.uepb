@@ -1,0 +1,5 @@
+let x: int = 10;
+
+if (x) {  // ERRO: A condição precisa ser do tipo boolean.
+    print("Erro: condição não booleana");
+}

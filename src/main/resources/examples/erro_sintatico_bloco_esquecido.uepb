@@ -1,0 +1,3 @@
+let x: int = 10;
+if (x > 5)  // ERRO SINTÁTICO: bloco '{' esperado após if na linha 2
+    print("Erro sintático");
