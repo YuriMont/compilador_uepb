@@ -22,6 +22,8 @@ public class CompilerUEPBInterpreter extends CompilerUEPBBaseVisitor<Object> {
             visit(statement);
         }
 
+        scanner.close();
+
         return null;
     }
 
