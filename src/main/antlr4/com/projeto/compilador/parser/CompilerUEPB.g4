@@ -10,12 +10,12 @@ program
 
 statement
     : variableDeclaration
+    | inputStatement      // antes de assignment: "x = input();" casa com as duas e o ANTLR escolhe a primeira
     | assignment
     | printStatement
     | ifStatement
     | whileStatement
     | block
-    | inputStatement
     | typeofStatement
     ;
 
@@ -73,7 +73,8 @@ printStatement
 // COMANDOS DE DOMÍNIO (instruções nativas exclusivas)
 // ======================================
 
-// Leitura de entrada do usuário: let <var>: string = input();
+// Leitura de entrada do usuário: <var> = input();
+// Declara <var> como string se ainda não existir. Também vale: let <var>: string = input();
 inputStatement
     : ID ASSIGN INPUT LPAREN RPAREN SEMICOLON
     ;

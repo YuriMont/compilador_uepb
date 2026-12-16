@@ -1,0 +1,7 @@
+// input() sem let: declara a variável como string
+cidade = input();
+print("Cidade: " + cidade);
+
+// input() em variável string já declarada: atribui
+cidade = input();
+print("Nova cidade: " + cidade);

@@ -2,54 +2,49 @@ package com.projeto.compilador.interpreter;
 
 import com.projeto.compilador.parser.CompilerUEPBLexer;
 import com.projeto.compilador.parser.CompilerUEPBParser;
-import org.antlr.v4.runtime.CharStream;
 import org.antlr.v4.runtime.CharStreams;
 import org.antlr.v4.runtime.CommonTokenStream;
 import org.antlr.v4.runtime.tree.ParseTree;
 
-import java.nio.file.Paths;
+import java.io.IOException;
+import java.io.InputStream;
+import java.io.PrintStream;
+import java.nio.file.Path;
 
-public class CompilerUEPBRunner {
+/** Pipeline completo: análise léxica, sintática e interpretação de um arquivo .uepb. */
+public class CompilerUEPBRunner implements CompilerEngine {
 
-    public static void main(String[] args) throws Exception {
-        if (args.length < 1) {
-            System.out.println("Uso: java CompilerUEPBRunner [--gui] <arquivo.uepb>");
-            return;
-        }
+    private final InputStream in;
+    private final PrintStream out;
 
-        boolean showGui = false;
-        String path;
+    public CompilerUEPBRunner() {
+        this(System.in, System.out);
+    }
 
-        if (args[0].equals("--gui")) {
-            if (args.length < 2) {
-                System.out.println("Uso: java CompilerUEPBRunner --gui <arquivo.uepb>");
-                return;
-            }
-            showGui = true;
-            path = args[1];
-        } else {
-            path = args[0];
-        }
+    public CompilerUEPBRunner(InputStream in, PrintStream out) {
+        this.in = in;
+        this.out = out;
+    }
 
-        CharStream input = CharStreams.fromPath(Paths.get(path));
+    @Override
+    public void execute(Path input, boolean showGui) throws IOException {
+        String fileName = input.toString();
+        var errorListener = new CompilerUEPBErrorListener(fileName);
 
-        CompilerUEPBLexer lexer = new CompilerUEPBLexer(input);
+        var lexer = new CompilerUEPBLexer(CharStreams.fromPath(input));
         lexer.removeErrorListeners();
-        lexer.addErrorListener(new CompilerUEPBErrorListener(path));
+        lexer.addErrorListener(errorListener);
 
-        CommonTokenStream tokens = new CommonTokenStream(lexer);
-        CompilerUEPBParser parser = new CompilerUEPBParser(tokens);
+        var parser = new CompilerUEPBParser(new CommonTokenStream(lexer));
         parser.removeErrorListeners();
-        parser.addErrorListener(new CompilerUEPBErrorListener(path));
+        parser.addErrorListener(errorListener);
 
         ParseTree tree = parser.program();
 
         if (showGui) {
-            new CompilerUEPBGuiVizualizer(parser, tree, path).open();
+            new CompilerUEPBGuiVizualizer(parser, tree, fileName).open();
         }
 
-        CompilerUEPBInterpreter interpreter = new CompilerUEPBInterpreter();
-        interpreter.setFileName(path);
-        interpreter.visit(tree);
+        new CompilerUEPBInterpreter(fileName, in, out).visit(tree);
     }
 }

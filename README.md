@@ -14,16 +14,23 @@ compilador/
 │   │   │   └── com/projeto/compilador/parser/
 │   │   │       └── CompilerUEPB.g4              # Gramática ANTLR
 │   │   ├── java/com/projeto/compilador/
-│   │   │   ├── CompiladorApplication.java       # Classe principal Spring Boot
-│   │   │   ├── CompilerUEPBInterpreter.java # Intérprete (visitor)
-│   │   │   ├── CompilerUEPBRunner.java      # Runner para executar arquivos .uepb
-│   │   │   ├── CompilerUEPBErrorListener.java # Listener de erros léxicos/sintáticos
-│   │   │   └── CompilerUEPBGuiVizualizer.java # Visualizador GUI da árvore
-│   │   │   └── sematic/
+│   │   │   ├── Main.java                        # Ponto de entrada
+│   │   │   ├── cli/
+│   │   │   │   └── CompilerCLI.java             # Argumentos de linha de comando (Picocli)
+│   │   │   ├── interpreter/
+│   │   │   │   ├── CompilerEngine.java          # Interface do pipeline
+│   │   │   │   ├── CompilerUEPBRunner.java      # Lexer -> parser -> intérprete
+│   │   │   │   ├── CompilerUEPBInterpreter.java # Intérprete (visitor)
+│   │   │   │   ├── CompilerUEPBErrorListener.java # Converte erros léxicos/sintáticos em exceção
+│   │   │   │   └── CompilerUEPBGuiVizualizer.java # Visualizador GUI da árvore
+│   │   │   ├── exceptions/
+│   │   │   │   ├── CompilerException.java       # Base: arquivo:linha:coluna + trecho do código
+│   │   │   │   ├── SyntaxException.java         # Erros léxicos e sintáticos
+│   │   │   │   └── SemanticException.java       # Erros semânticos
+│   │   │   └── semantic/
 │   │   │       ├── Symbol.java                  # Registro de símbolo
 │   │   │       └── SymbolTable.java             # Tabela de símbolos
 │   │   └── resources/
-│   │       ├── application.properties
 │   │       └── examples/                        # Arquivos de exemplo (.uepb)
 │   │           ├── basico.uepb
 │   │           ├── expressoes.uepb
@@ -37,10 +44,13 @@ compilador/
 │   │           ├── erro_lexico_caractere_invalido.uepb
 │   │           ├── erro_sintatico_ponto_virgula.uepb
 │   │           ├── erro_sintatico_bloco_esquecido.uepb
-│   │           └── erro_semantico_string_int.uepb
+│   │           ├── erro_semantico_string_int.uepb
+│   │           ├── erro_input_tipo_incompativel.uepb
+│   │           ├── dominio_input_typeof.uepb
+│   │           └── dominio_input_atribuicao.uepb
 │   └── test/
 │       └── java/com/projeto/compilador/
-│           └── CompiladorApplicationTests.java  # Teste de contexto Spring
+│           └── CompilerUEPBTest.java            # Testes que executam os exemplos
 └── target/                                      # Diretório gerado pelo build (não editar)
 ```
 
@@ -96,8 +106,11 @@ A linguagem inclui dois comandos nativos de domínio:
 
 **`input()`** — Lê uma linha de entrada do usuário e retorna como `string`:
 ```
-let nome: string = input();
+let nome: string = input();   // declaração explícita
+cidade = input();             // sem let: declara cidade como string
+cidade = input();             // cidade já existe (string): atribui o novo valor
 ```
+Usar `input()` em uma variável de outro tipo (ex.: `int`) é erro semântico.
 
 **`typeof(<expressao>)`** — Retorna o tipo de uma expressão como `string`:
 ```
@@ -148,9 +161,11 @@ run.bat src/main/resources\examples\basico.uepb
 **Forma 3 — Java com classpath manual:**
 
 ```bash
-CP="target/classes:target/generated-sources/antlr4:$(./mvnw -q dependency:build-classpath -Dmdep.outputFile=/dev/stdout 2>/dev/null)"
-java -cp "$CP" com.projeto.compilador.interpreter.CompilerUEPBRunner src/main/resources/examples/basico.uepb
+./mvnw -q dependency:build-classpath -Dmdep.outputFile=cp.txt
+java -cp "target/classes:$(cat cp.txt)" com.projeto.compilador.Main src/main/resources/examples/basico.uepb
 ```
+
+Opções aceitas: `-g`/`--gui` (abre a árvore sintática), `-h`/`--help` e `-V`/`--version`.
 
 Saída esperada de `basico.uepb`:
 ```
@@ -186,15 +201,18 @@ Esses arquivos testam erros léxicos, sintáticos e semânticos:
 - `erro_divisao_por_zero.uepb` — dividir por zero
 - `erro_condicao_nao_booleana.uepb` — usar inteiro como condição de `if`
 - `erro_semantico_string_int.uepb` — somar `int` com `string` (não permitido)
+- `erro_input_tipo_incompativel.uepb` — ler `input()` em uma variável `int`
 
-Execute qualquer um para ver a mensagem de erro com número da linha:
+Execute qualquer um para ver a mensagem de erro no formato `arquivo:linha:coluna: tipo: mensagem`,
+seguida da linha do código. O programa termina com código de saída 1.
 
 Exemplo de saída:
 ```
-Erro na linha 2 (coluna 13): token recognition error at: '@'
+src/main/resources/examples/erro_lexico_caractere_invalido.uepb:2:14: erro léxico: token recognition error at: '@'
   -> let y: int = @x;
 
-Erro semântico na linha 2: Não é possível realizar operação aritmética com string.
+src/main/resources/examples/erro_semantico_string_int.uepb:2:9: erro semântico: Não é possível realizar operação aritmética com string.
+  -> print(x + "texto");
 ```
 
 Linux/Mac:
@@ -253,32 +271,23 @@ Ou universal via Maven:
 ### Teste de execução manual (exemplo de arquivo)
 1. Crie um arquivo em `src/main/resources/examples/` com extensão `.uepb`.
 2. Escreva código seguindo a gramática da linguagem.
-3. Execute com o `CompilerUEPBRunner` como mostrado acima.
+3. Execute com o `run.bat`/`run.sh` como mostrado acima.
 
 ### Teste automatizado (JUnit)
-Os testes automatizados usam JUnit 5 (via `spring-boot-starter-test`).
+Os testes usam JUnit Jupiter e ficam em [CompilerUEPBTest.java](src/test/java/com/projeto/compilador/CompilerUEPBTest.java).
+Eles executam os arquivos de `examples/` e conferem a saída impressa ou o erro lançado.
 
-Para adicionar um teste:
-
-1. Crie uma classe em `src/test/java/com/projeto/compilador/`.
-2. Anote com `@Test` (JUnit 5).
-
-Exemplo:
+Para cobrir um novo exemplo, adicione um método seguindo o mesmo padrão:
 
 ```java
-package com.projeto.compilador;
-
-import org.junit.jupiter.api.Test;
-import static org.junit.jupiter.api.Assertions.*;
-
-class MeuTeste {
-
-    @Test
-    void exemploDeTeste() {
-        assertEquals(2, 1 + 1);
-    }
+@Test
+void meuTeste() throws Exception {
+    assertEquals("x eh menor que y\n0\n1\n2\n", run("meu_teste.uepb"));
 }
 ```
+
+Para um exemplo que deve falhar, inclua uma linha no `@CsvSource` de `errosSemanticos`
+(ou `errosSintaticos`) com o nome do arquivo e um trecho da mensagem esperada.
 
 ## Como Rodar os Testes
 
@@ -299,7 +308,7 @@ class MeuTeste {
 
 Saída esperada:
 ```
-Tests run: 1, Failures: 0, Errors: 0, Skipped: 0
+Tests run: 16, Failures: 0, Errors: 0, Skipped: 0
 BUILD SUCCESS
 ```
 

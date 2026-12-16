@@ -1,4 +1,4 @@
-package com.projeto.compilador.sematic;
+package com.projeto.compilador.semantic;
 
 public record Symbol(
         String name,

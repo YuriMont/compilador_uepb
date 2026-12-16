@@ -1,4 +1,4 @@
-package com.projeto.compilador.sematic;
+package com.projeto.compilador.semantic;
 
 import java.util.HashMap;
 import java.util.Map;

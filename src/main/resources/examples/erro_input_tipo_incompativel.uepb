@@ -1,0 +1,2 @@
+let idade: int = 0;
+idade = input();  // ERRO: input() retorna string, idade é int
